@@ -11,16 +11,21 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8000
 
-    # LLM
+    # LLM (Optional for now)
     qwen_api_key: str = ""
 
     # PostgreSQL
-    postgres_host: str = "localhost"
-    postgres_port: int = 5432
+    postgres_user: str
+    postgres_password: str
+    postgres_db: str
+    postgres_host: str
+    postgres_port: int
+
+    database_url: str
 
     # Redis
-    redis_host: str = "localhost"
-    redis_port: int = 6379
+    redis_host: str
+    redis_port: int
 
     model_config = SettingsConfigDict(
         env_file=".env",

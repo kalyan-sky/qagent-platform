@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.api.v1.health import router as health_router
 from app.config.settings import settings
 from app.core.logging import logger
+from app.api.v1.database import router as database_router
 
 logger.info("Starting QAgent Platform...")
 
@@ -17,6 +18,11 @@ app.include_router(
     prefix="/api/v1",
 )
 
+app.include_router(
+    database_router,
+    prefix="/api/v1",
+    tags=["Database"]
+)
 
 @app.get("/")
 async def root():
