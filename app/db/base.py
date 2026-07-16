@@ -5,5 +5,8 @@ class Base(DeclarativeBase):
     pass
 
 
-# Import models so SQLAlchemy registers them
-from app.models import User
+# Import models AFTER Base is defined
+from app.models.user import User
+from app.models.conversation import Conversation
+from app.models.message import Message
+from app.models.memory import Memory

@@ -1,0 +1,58 @@
+#import json
+
+from sqlalchemy.orm import Session
+
+from app.llm.embeddings import EmbeddingService
+from app.repositories.memory_repository import MemoryRepository
+from app.schemas.memory import MemoryCreate
+
+
+class MemoryService:
+
+    repository = MemoryRepository()
+    embedding_service = EmbeddingService()
+
+    @classmethod
+    def create_memory(
+        cls,
+        db: Session,
+        conversation_id: int,
+        content: str,
+    ):
+        print("=== MEMORY SERVICE CALLED ===")
+        embedding = cls.embedding_service.embed(content)
+        print("Embedding length:", len(embedding))
+
+
+        data = MemoryCreate(
+            conversation_id=conversation_id,
+            content=content,
+            embedding=embedding,
+        )
+
+        print("Saving memory...")
+
+        return cls.repository.create(
+            db=db,
+            conversation_id=data.conversation_id,
+            content=data.content,
+            embedding=data.embedding,
+        )
+
+    @classmethod
+    def get_memories(
+        cls,
+        db: Session,
+    ):
+        return cls.repository.get_all(db)
+
+    @classmethod
+    def get_conversation_memories(
+        cls,
+        db: Session,
+        conversation_id: int,
+    ):
+        return cls.repository.get_by_conversation(
+            db=db,
+            conversation_id=conversation_id,
+        )

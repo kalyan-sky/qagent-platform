@@ -1,0 +1,36 @@
+from sqlalchemy.orm import Session
+
+from app.agent.executor import Executor
+from app.agent.planner import Planner
+from app.agent.config import AgentConfig
+from app.agent.state import AgentState
+
+
+class Agent:
+
+    def __init__(self):
+        self.planner = Planner()
+        self.executor = Executor()
+        self.config = AgentConfig()
+
+    def run(
+        self,
+        db: Session,
+        conversation_id: int,
+        prompt: str,
+        history: list[str],
+    ) -> str:
+
+        plan = self.planner.create_plan(
+            prompt=prompt,
+        )
+
+        print(plan)
+
+        return self.executor.execute(
+            db=db,
+            conversation_id=conversation_id,
+            prompt=prompt,
+            history=history,
+            tool=plan.tool,
+        )
