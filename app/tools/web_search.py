@@ -1,24 +1,26 @@
 from sqlalchemy.orm import Session
 
+from app.services.web_search_service import WebSearchService
 from app.tools.base import BaseTool
 
 
 class WebSearchTool(BaseTool):
 
-    name = "web"
+    name = "web_search"
 
-    description = "Search the internet."
+    description = "Search the web for recent information."
 
     def execute(
         self,
         db: Session,
         query: str,
         **kwargs,
-    ):
+    ) -> dict:
 
-        # Placeholder
-        # Later we'll replace this with Tavily/Serper/Google Search
+        results = WebSearchService.search(
+            query=query,
+        )
 
         return {
-            "response": f"[WEB SEARCH RESULT]\nSearch requested for: {query}"
+            "search_results": results,
         }

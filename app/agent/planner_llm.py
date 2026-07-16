@@ -12,18 +12,14 @@ class LLMPlanner:
         self.llm = GeminiLLM()
 
     @staticmethod
-    def extract_expression(
-        prompt: str,
-    ) -> str:
+    def extract_expression(prompt: str) -> str:
 
         matches = re.findall(
             r"[0-9\.\+\-\*\/\(\)\%\s]+",
             prompt,
         )
 
-        expression = "".join(matches).strip()
-
-        return expression
+        return "".join(matches).strip()
 
     def create_plan(
         self,
@@ -45,15 +41,11 @@ class LLMPlanner:
             .strip()
         )
 
-        print("\n===== PLANNER RAW OUTPUT =====")
-        print(response)
-        print("==============================\n")
-
         try:
 
             data = json.loads(response)
 
-            steps: list[PlanStep] = []
+            steps = []
 
             for item in data["steps"]:
 
@@ -67,9 +59,11 @@ class LLMPlanner:
 
                 elif tool == "calculator":
 
-                    arguments["expression"] = self.extract_expression(
-                        prompt
-                    )
+                    arguments["expression"] = self.extract_expression(prompt)
+
+                elif tool == "web_search":
+
+                    arguments["query"] = prompt
 
                 else:
 
@@ -83,68 +77,14 @@ class LLMPlanner:
                     )
                 )
 
-            # --------------------------------------------------
-            # Auto append LLM after Memory
-            # --------------------------------------------------
-
-            if (
-                len(steps) == 1
-                and steps[0].tool == "memory"
-            ):
-
-                steps.append(
-                    PlanStep(
-                        tool="llm",
-                        arguments={
-                            "prompt": prompt,
-                        },
-                        reasoning="Answer using retrieved memories.",
-                    )
-                )
-
-            # --------------------------------------------------
-            # Auto append LLM after Calculator
-            # --------------------------------------------------
-
-            if (
-                len(steps) == 1
-                and steps[0].tool == "calculator"
-            ):
-
-                steps.append(
-                    PlanStep(
-                        tool="llm",
-                        arguments={
-                            "prompt": prompt,
-                        },
-                        reasoning="Explain calculation naturally.",
-                    )
-                )
-
-            print("\n===== FINAL PLAN =====")
-
-            for i, step in enumerate(
-                steps,
-                start=1,
-            ):
-
-                print(f"Step {i}")
-                print(f"Tool      : {step.tool}")
-                print(f"Reasoning : {step.reasoning}")
-                print()
-
-            print("======================\n")
-
             return ExecutionPlan(
                 steps=steps,
             )
 
         except Exception as e:
 
-            print("\n===== PLANNER ERROR =====")
             print(e)
             print(response)
-            print("=========================\n")
 
             return ExecutionPlan(
                 steps=[

@@ -21,6 +21,7 @@ class LLMTool(BaseTool):
         history: list[str],
         memories: list[str] | None = None,
         calculator_result: str | None = None,
+        search_results: list[str] | None = None,
         **kwargs,
     ) -> dict:
 
@@ -37,7 +38,15 @@ class LLMTool(BaseTool):
         if calculator_result:
 
             system_context += (
-                f"Calculator result:\n{calculator_result}\n\n"
+                f"Calculator Result:\n{calculator_result}\n\n"
+            )
+
+        if search_results:
+
+            system_context += (
+                "Web Search Results:\n"
+                + "\n\n".join(search_results)
+                + "\n\n"
             )
 
         final_prompt = ""
@@ -47,13 +56,10 @@ class LLMTool(BaseTool):
             final_prompt += (
                 "Use the following context while answering.\n\n"
             )
+
             final_prompt += system_context
 
         final_prompt += f"User: {prompt}"
-
-        print("\nMEMORIES SENT TO LLM")
-
-        print(memories)
 
         answer = self.llm.generate(
             prompt=final_prompt,

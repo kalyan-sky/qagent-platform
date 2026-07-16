@@ -13,7 +13,6 @@ from app.tools.registry import ToolRegistry
 class Executor:
 
     def __init__(self):
-
         self.registry = ToolRegistry()
 
     def execute(
@@ -34,9 +33,7 @@ class Executor:
         selected_tool = self.registry.get(tool)
 
         if selected_tool is None:
-            raise ValueError(
-                f"Unknown tool: {tool}"
-            )
+            raise ValueError(f"Unknown tool: {tool}")
 
         state.tool_calls += 1
 
@@ -52,6 +49,17 @@ class Executor:
             return selected_tool.execute(
                 db=db,
                 conversation_id=conversation_id,
+                query=step.arguments["query"],
+            )
+
+        # -------------------------
+        # WEB SEARCH
+        # -------------------------
+
+        if tool == "web_search":
+
+            return selected_tool.execute(
+                db=db,
                 query=step.arguments["query"],
             )
 
@@ -87,4 +95,5 @@ class Executor:
             history=history,
             memories=context.get("memories"),
             calculator_result=context.get("response"),
+            search_results=context.get("search_results"),
         )

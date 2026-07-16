@@ -2,6 +2,7 @@ from app.tools.base import BaseTool
 from app.tools.calculator import CalculatorTool
 from app.tools.llm import LLMTool
 from app.tools.memory import MemoryTool
+from app.tools.web_search import WebSearchTool
 
 
 class ToolRegistry:
@@ -12,6 +13,7 @@ class ToolRegistry:
 
         self.register(MemoryTool())
         self.register(CalculatorTool())
+        self.register(WebSearchTool())
         self.register(LLMTool())
 
     def register(
