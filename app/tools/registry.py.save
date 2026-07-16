@@ -1,0 +1,27 @@
+from app.tools.calculator import CalculatorTool
+from app.tools.llm import LLMTool
+from app.tools.memory import MemoryTool
+from app.tools.web_search import WebSearchTool
+
+
+class ToolRegistry:
+
+    def __init__(self):
+
+        self.tools = {
+            "memory": MemoryTool(),
+            "calculator": CalculatorTool(),
+            "llm": LLMTool(),
+            WebSearchTool(),
+        }
+
+    def get(
+        self,
+        name: str,
+    ):
+        return self.tools.get(name)
+
+    def list_tools(
+        self,
+    ):
+        return list(self.tools.keys())

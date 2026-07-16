@@ -1,10 +1,10 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserCreate(BaseModel):
-    username: str
-    email: str
-    full_name: str
+    username: str = Field(..., min_length=3, max_length=50)
+    email: EmailStr
+    full_name: str = Field(..., min_length=2, max_length=100)
 
 
 class UserResponse(BaseModel):
@@ -12,5 +12,9 @@ class UserResponse(BaseModel):
 
     id: int
     username: str
-    email: str
+    email: EmailStr
     full_name: str
+
+
+class UserListResponse(BaseModel):
+    users: list[UserResponse]

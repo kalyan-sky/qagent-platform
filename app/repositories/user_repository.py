@@ -5,8 +5,8 @@ from app.models.user import User
 
 class UserRepository:
 
+    @staticmethod
     def create(
-        self,
         db: Session,
         username: str,
         email: str,
@@ -25,8 +25,8 @@ class UserRepository:
 
         return user
 
+    @staticmethod
     def get_by_id(
-        self,
         db: Session,
         user_id: int,
     ) -> User | None:
@@ -37,9 +37,34 @@ class UserRepository:
             .first()
         )
 
+    @staticmethod
+    def get_by_email(
+        db: Session,
+        email: str,
+    ) -> User | None:
+
+        return (
+            db.query(User)
+            .filter(User.email == email)
+            .first()
+        )
+
+    @staticmethod
     def get_all(
-        self,
         db: Session,
     ) -> list[User]:
 
-        return db.query(User).all()
+        return (
+            db.query(User)
+            .order_by(User.id.asc())
+            .all()
+        )
+
+    @staticmethod
+    def delete(
+        db: Session,
+        user: User,
+    ) -> None:
+
+        db.delete(user)
+        db.commit()

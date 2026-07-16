@@ -18,9 +18,10 @@ services:
 
     volumes:
       - .:/app
+      - /app/.venv
 
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
 
     container_name: qagent-postgres
 
